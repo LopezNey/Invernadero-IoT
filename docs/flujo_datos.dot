@@ -1,0 +1,31 @@
+digraph F {
+  rankdir=TB; node [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor="#f5f5f5"]; edge [fontname="Helvetica", fontsize=9];
+  label="Diagrama de flujo de datos"; labelloc=t; fontsize=15; fontname="Helvetica";
+  inicio [label="Encendido ESP32", shape=oval, fillcolor="#c8e6c9"];
+  wifi [label="Conectar Wi-Fi (timeout 15 s)\nSincronizar hora NTP"];
+  mqtt [label="MQTT: set_callback → connect → subscribe(control)\nReenviar pendientes (Store & Forward)"];
+  cfg [label="Configurar Timer (15 s) e IRQ del botón"];
+  loop [label="Bucle principal (no bloqueante)", shape=box, fillcolor="#bbdefb"];
+  chk [label="¿Llegó comando MQTT?", shape=diamond, fillcolor="#fff9c4"];
+  tok [label="¿Token válido?", shape=diamond, fillcolor="#fff9c4"];
+  ej [label="Ejecutar comando\n→ modo MANUAL\n→ evento COMANDO_EJECUTADO"];
+  den [label="Log auditoria.log\n→ evento ACCESO_DENEGADO", fillcolor="#ffcdd2"];
+  tim [label="¿Bandera del Timer?", shape=diamond, fillcolor="#fff9c4"];
+  leer [label="Leer DHT22, LDR, suelo"];
+  auto [label="¿Modo AUTO?", shape=diamond, fillcolor="#fff9c4"];
+  reg [label="Reglas: suelo<30% → riego\nluz<30% → LED · temp>35 °C → alarma"];
+  pub [label="Publicar JSON telemetría"];
+  ok [label="¿Publicó?", shape=diamond, fillcolor="#fff9c4"];
+  sf [label="Guardar en flash\npendientes.txt", fillcolor="#ffe0b2"];
+  gw [label="Gateway: guarda en SQLite\ny reenvía a Adafruit IO", fillcolor="#e1bee7"];
+  dash [label="Dashboard Adafruit IO\n(gráficas en tiempo real)", fillcolor="#ffe0b2"];
+  btn [label="Usuario toca toggle\nen el dashboard", fillcolor="#ffe0b2"];
+  gwc [label="Gateway: agrega token,\nregistra en tabla comandos,\npublica en .../control", fillcolor="#e1bee7"];
+  inicio -> wifi -> mqtt -> cfg -> loop -> chk;
+  chk -> tok [label="sí"]; tok -> ej [label="sí"]; tok -> den [label="no"];
+  chk -> tim [label="no"]; ej -> tim; den -> tim;
+  tim -> leer [label="sí"]; leer -> auto; auto -> reg [label="sí"]; auto -> pub [label="no"]; reg -> pub;
+  pub -> ok; ok -> gw [label="sí"]; ok -> sf [label="no"]; gw -> dash;
+  tim -> loop [label="no", constraint=false]; sf -> loop [constraint=false];
+  dash -> btn [style=dashed]; btn -> gwc; gwc -> chk [label="MQTT", style=dashed, constraint=false];
+}

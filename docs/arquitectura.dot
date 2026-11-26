@@ -1,0 +1,28 @@
+digraph G {
+  rankdir=LR; fontname="Helvetica"; node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled"]; edge [fontname="Helvetica", fontsize=9];
+  label="Arquitectura IoT - Invernadero Inteligente"; labelloc=t; fontsize=16;
+  subgraph cluster_disp { label="CAPA DE PERCEPCIÓN (Wokwi)"; style="rounded,dashed"; color="#2e7d32";
+    sens [label="Sensores\n• DHT22 (temp/hum aire)\n• LDR (luz)\n• Potenciómetro (hum. suelo)\n• Botón AUTO/MANUAL (IRQ)", fillcolor="#e8f5e9"];
+    esp [label="ESP32 + MicroPython\nmain.py · sensores.py · actuadores.py\ncontrol.py · mqtt_cliente.py · red.py\n(Timer + IRQ + Store&Forward)", fillcolor="#c8e6c9"];
+    act [label="Actuadores\n• Relé (bomba de riego)\n• LED (luz de cultivo)\n• Buzzer (alarma)", fillcolor="#e8f5e9"];
+    sens -> esp [label="GPIO / ADC"]; esp -> act [label="GPIO / PWM"];
+  }
+  subgraph cluster_red { label="CAPA DE RED"; style="rounded,dashed"; color="#1565c0";
+    broker [label="Broker MQTT público\nbroker.emqx.io:1883", fillcolor="#e3f2fd", shape=box];
+  }
+  subgraph cluster_app { label="CAPA DE PROCESAMIENTO Y APLICACIÓN"; style="rounded,dashed"; color="#6a1b9a";
+    gw [label="Gateway Python (PC)\ngateway.py · nube_adafruit.py\n(paho-mqtt)", fillcolor="#f3e5f5"];
+    db [label="SQLite\ninvernadero.db\nlecturas · eventos · comandos", shape=cylinder, fillcolor="#ede7f6"];
+    cli [label="consultas.py\n(históricos)", fillcolor="#f3e5f5"];
+    gw -> db [label="INSERT"]; cli -> db [label="SELECT"];
+  }
+  subgraph cluster_nube { label="NUBE"; style="rounded,dashed"; color="#e65100";
+    aio [label="Adafruit IO\nFeeds + Dashboard\n(gráficas + toggles)", fillcolor="#fff3e0"];
+    user [label="Usuario\n(navegador / móvil)", shape=ellipse, fillcolor="#ffe0b2"];
+    user -> aio [dir=both, label="ve / controla"];
+  }
+  esp -> broker [label=".../telemetria\n.../eventos", color="#2e7d32"];
+  broker -> esp [label=".../control\n(JSON + token)", color="#c62828"];
+  broker -> gw [color="#2e7d32"]; gw -> broker [color="#c62828"];
+  gw -> aio [label="MQTT feeds/*", color="#2e7d32"]; aio -> gw [label="feeds/control-*", color="#c62828"];
+}

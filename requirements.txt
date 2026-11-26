@@ -1,0 +1,21 @@
+# =====================================================================
+# requirements.txt - Invernadero Inteligente IoT (Parcial #2 - DS VIII)
+# Integrantes que aportaron en el desarrollo del examen:
+#   - Einer Gonzalez
+#   - Martin Torres
+#   - Neishany Lopez
+#   - Maria Gonzalez
+# =====================================================================
+# Librerias externas instaladas con pip (gateway en la PC con Thonny, Python 3.10+;
+# en Thonny: Herramientas -> Gestionar paquetes -> paho-mqtt)
+paho-mqtt==2.1.0        # Cliente MQTT: broker EMQX y Adafruit IO
+
+# ---------------------------------------------------------------------
+# Librerias estandar de Python usadas (NO requieren pip):
+#   sqlite3, json, argparse, contextlib, datetime, os, time
+#
+# Modulos de MicroPython usados en el ESP32 (vienen en el firmware,
+# NO se instalan con pip):
+#   machine (Pin, ADC, PWM, Timer), dht, network, ntptime,
+#   umqtt.simple, ujson, ubinascii, time
+# ---------------------------------------------------------------------
